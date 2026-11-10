@@ -678,6 +678,12 @@ class CvFichaPdfService
 
         $q = $this->fromTable($table)->where('id_tbl_empleados', $empleadoId)->limit(3);
 
+        if ($colInicio) {
+            $inicio = $this->qCol($colInicio);
+            $q->orderByRaw("CASE WHEN {$inicio} IS NULL THEN 1 ELSE 0 END")
+                ->orderByDesc($colInicio);
+        }
+
         if ($orderCol) {
             $q->orderByDesc($orderCol);
         }
@@ -794,7 +800,7 @@ class CvFichaPdfService
             'updated_at',
         ]);
 
-        $q = $this->fromTable($table)->where('id_tbl_empleados', $empleadoId)->limit(5);
+        $q = $this->fromTable($table)->where('id_tbl_empleados', $empleadoId);
 
         if ($orderCol) {
             $q->orderByDesc($orderCol);
@@ -806,7 +812,16 @@ class CvFichaPdfService
         $q->addSelect(DB::raw(($colInicio      ? $this->qCol($colInicio)      : 'NULL') . " as inicio"));
         $q->addSelect(DB::raw(($colFin         ? $this->qCol($colFin)         : 'NULL') . " as fin"));
 
-        return $q->get()->map(function ($r) {
+        // El periodo del formulario se guarda como "dd/mm/aaaa - dd/mm/aaaa".
+        // Ordenar antes de limitar permite elegir los cinco cursos más recientes.
+        return $q->get()->sort(function ($a, $b) {
+            $fechaA = $this->fechaParaOrdenar($a->inicio ?? null)
+                ?? $this->fechaParaOrdenar($a->periodo ?? null);
+            $fechaB = $this->fechaParaOrdenar($b->inicio ?? null)
+                ?? $this->fechaParaOrdenar($b->periodo ?? null);
+
+            return ($fechaB ?? '') <=> ($fechaA ?? '');
+        })->take(5)->values()->map(function ($r) {
             $ini = $this->fmtFecha($r->inicio ?? null);
             $fin = $this->fmtFecha($r->fin ?? null);
             $periodoFechas = trim($ini . ($fin ? " - {$fin}" : ''));
@@ -820,6 +835,28 @@ class CvFichaPdfService
                 'institucion' => (string) ($r->institucion ?? ''),
             ];
         })->toArray();
+    }
+
+    private function fechaParaOrdenar($value): ?string
+    {
+        $value = trim((string) ($value ?? ''));
+
+        if (!preg_match('/^(\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4})(?=$|\s)/', $value, $matches)) {
+            return null;
+        }
+
+        $fecha = $matches[1];
+        $formato = str_contains($fecha, '/') ? 'd/m/Y' : 'Y-m-d';
+
+        try {
+            $date = Carbon::createFromFormat('!' . $formato, $fecha);
+
+            return $date && $date->format($formato) === $fecha
+                ? $date->format('Y-m-d')
+                : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     private function fmtFecha($value): string
