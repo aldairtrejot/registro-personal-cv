@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <title>Corrección de registro de CV</title>
 </head>
-<body style="margin:0; padding:0; background:#f6f8fb; font-family:Arial, Helvetica, sans-serif; color:#1f2937;">
+<body style="margin:0; padding:0; background:#f7f5f0; font-family:Arial, Helvetica, sans-serif; color:#10312b;">
     <div style="max-width:640px; margin:0 auto; padding:24px;">
-        <div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; overflow:hidden;">
-            <div style="background:#006341; color:#ffffff; padding:18px 24px;">
+        <div style="background:#ffffff; border:1px solid #d9e1dc; border-radius:14px; overflow:hidden;">
+            <div style="background:#691c32; color:#ffffff; border-bottom:4px solid #bc955c; padding:18px 24px;">
                 <h2 style="margin:0; font-size:20px;">Corrección de registro de CV</h2>
             </div>
 
@@ -23,9 +23,9 @@
                     Tu registro de CV fue <strong>rechazado</strong> durante el proceso de revisión.
                 </p>
 
-                <div style="margin:20px 0; padding:16px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px;">
-                    <div style="font-weight:bold; color:#991b1b; margin-bottom:8px;">Motivo de rechazo</div>
-                    <div style="white-space:pre-wrap; color:#7f1d1d;">
+                <div style="margin:20px 0; padding:16px; background:#f8edf0; border:1px solid #dec0c9; border-radius:10px;">
+                    <div style="font-weight:bold; color:#691c32; margin-bottom:8px;">Motivo de rechazo</div>
+                    <div style="white-space:pre-wrap; color:#691c32;">
                         {{ $motivo !== '' ? $motivo : 'No se proporcionó un motivo específico.' }}
                     </div>
                 </div>
@@ -38,13 +38,13 @@
                     <a
                         href="{{ route('registro.wizard') }}"
                         target="_blank"
-                        style="display:inline-block; background:#006341; color:#ffffff; text-decoration:none; padding:12px 18px; border-radius:10px; font-weight:bold;"
+                        style="display:inline-block; background:#235b4e; color:#ffffff; text-decoration:none; padding:12px 18px; border-radius:10px; font-weight:bold;"
                     >
                         Ir al registro de CV
                     </a>
                 </p>
 
-                <p style="color:#6b7280; font-size:13px; margin-bottom:0;">
+                <p style="color:#52635d; font-size:13px; margin-bottom:0;">
                     Este mensaje fue generado automáticamente. Si tienes dudas, contacta al área correspondiente.
                 </p>
             </div>

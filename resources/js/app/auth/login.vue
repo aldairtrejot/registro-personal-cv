@@ -220,7 +220,7 @@ async function sendData() {
 .login-card__header {
   position: relative;
   padding: 20px;
-  background: #691c32;
+  background: var(--imss-wine);
 }
 
 .login-card__header::after {
@@ -228,7 +228,7 @@ async function sendData() {
   position: absolute;
   inset: auto 0 0;
   height: 4px;
-  background: linear-gradient(90deg, #9f2241, #006341, #bc955c);
+  background: linear-gradient(90deg, var(--imss-red), var(--imss-green), var(--imss-gold));
 }
 
 .login-card__mark {
@@ -269,20 +269,20 @@ async function sendData() {
 }
 
 .login-card :deep(.form-control:focus) {
-  border-color: rgba(0, 99, 65, 0.55);
-  box-shadow: 0 0 0 3px rgba(0, 99, 65, 0.12);
+  border-color: rgba(35, 91, 78, 0.55);
+  box-shadow: 0 0 0 3px rgba(35, 91, 78, 0.12);
 }
 
 .login-card :deep(.input-group .btn) {
   border-left: 0;
-  color: #5f6b72;
+  color: var(--imss-muted);
 }
 
 .login-captcha {
   min-height: 64px;
   padding: 10px;
   background: #f8faf9;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--imss-border);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -296,14 +296,14 @@ async function sendData() {
 
 .login-error {
   margin-top: 6px;
-  color: #9f2241;
+  color: var(--imss-red);
   font-size: 0.84rem;
   font-weight: 600;
 }
 
 .login-submit {
-  background: #691c32 !important;
-  border-color: #691c32 !important;
+  background: var(--imss-wine) !important;
+  border-color: var(--imss-wine) !important;
   border-radius: 8px;
   padding: 10px 14px;
   font-weight: 800;
@@ -311,7 +311,7 @@ async function sendData() {
 
 .login-submit:hover,
 .login-submit:focus {
-  background: #7a1b32 !important;
-  border-color: #7a1b32 !important;
+  background: var(--tblr-primary-darken) !important;
+  border-color: var(--tblr-primary-darken) !important;
 }
 </style>

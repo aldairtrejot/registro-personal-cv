@@ -25,21 +25,13 @@
 
     <style>
         :root {
-            --imss-red: #9F2241;
-            --imss-wine: #691C32;
-            --imss-green: #006657;
-            --imss-teal: #235B4E;
-            --imss-green-dark: #10312B;
-            --imss-gold: #BC955C;
-            --imss-beige: #DDC9A3;
-
             --auth-body-bg: #f4f1ea;
             --auth-surface: rgba(255, 255, 255, 0.94);
             --auth-surface-soft: rgba(255, 255, 255, 0.82);
             --auth-border: rgba(16, 49, 43, 0.12);
             --auth-border-soft: rgba(16, 49, 43, 0.08);
-            --auth-text: #1f2937;
-            --auth-muted: #5f6b72;
+            --auth-text: var(--imss-ink);
+            --auth-muted: var(--imss-muted);
             --auth-radius-lg: 24px;
             --auth-radius-md: 18px;
             --auth-shadow: 0 22px 50px rgba(16, 49, 43, 0.14);
@@ -56,7 +48,7 @@
             color: var(--auth-text);
             background:
                 linear-gradient(rgba(244, 241, 234, 0.92), rgba(244, 241, 234, 0.88)),
-                url('{{ asset('assets/images/background-imss-white.png') }}') center top / cover no-repeat fixed;
+                url('{{ asset('assets/images/backgroud-imss-white.png') }}') center top / cover no-repeat fixed;
             overflow-x: hidden;
             position: relative;
         }
@@ -69,7 +61,7 @@
             z-index: 0;
             background:
                 radial-gradient(circle at top left, rgba(159, 34, 65, 0.10), transparent 28%),
-                radial-gradient(circle at top right, rgba(0, 102, 87, 0.12), transparent 30%),
+                radial-gradient(circle at top right, rgba(35, 91, 78, 0.12), transparent 30%),
                 radial-gradient(circle at bottom center, rgba(188, 149, 92, 0.14), transparent 34%);
         }
 
@@ -177,9 +169,9 @@
             gap: 8px;
             padding: 10px 14px;
             border-radius: 999px;
-            background: linear-gradient(135deg, rgba(0, 102, 87, 0.10), rgba(188, 149, 92, 0.18));
+            background: linear-gradient(135deg, rgba(35, 91, 78, 0.10), rgba(188, 149, 92, 0.18));
             color: var(--imss-green-dark);
-            border: 1px solid rgba(0, 102, 87, 0.10);
+            border: 1px solid rgba(35, 91, 78, 0.10);
             font-size: .82rem;
             font-weight: 700;
             white-space: nowrap;
@@ -218,7 +210,7 @@
         }
 
         ::selection {
-            background: rgba(0, 102, 87, 0.16);
+            background: rgba(35, 91, 78, 0.16);
             color: var(--imss-green-dark);
         }
 

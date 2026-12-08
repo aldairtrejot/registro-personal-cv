@@ -23,7 +23,7 @@
     <script src="{{ asset('assets/js/jquery.js') }}"></script>
 
     <style>
-        .navbar-imss { background: rgb(122, 27, 50); }
+        .navbar-imss { background: var(--imss-wine); }
         .navbar-imss .nav-link { color: rgba(255, 255, 255, .95) !important; }
         .navbar-imss .text-muted-white { color: rgba(255, 255, 255, .78) !important; }
         .nav-badge {
@@ -31,7 +31,7 @@
             top: .15rem;
             right: .15rem;
             transform: translate(35%, -35%);
-            border: 2px solid rgba(122, 27, 50, 1);
+            border: 2px solid var(--imss-wine);
         }
         .dropdown-menu { min-width: 16rem; }
         .user-kicker { font-size: .72rem; text-transform: uppercase; letter-spacing: .02em; color: rgba(0,0,0,.55); }

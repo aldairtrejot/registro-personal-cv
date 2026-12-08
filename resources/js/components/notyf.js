@@ -7,6 +7,10 @@ export const notyf = new Notyf({
     position: { x: 'right', y: 'top' },
     dismissible: false,
     duration: 6000,
+    types: [
+        { type: 'success', background: 'var(--imss-green)' },
+        { type: 'error', background: 'var(--imss-wine)' },
+    ],
 });
 
 const msg = sessionStorage.getItem('nofify_message');

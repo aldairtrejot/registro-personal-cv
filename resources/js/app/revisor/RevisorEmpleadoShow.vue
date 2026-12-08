@@ -829,18 +829,6 @@ export default {
 </script>
 
 <style scoped>
-.imss-theme {
-  --imss-border:#e5e7eb;
-  --imss-bg:#f6f8f7;
-  --imss-ink:#10312b;
-  --imss-muted:#6b7280;
-  --imss-green:#006341;
-  --imss-green-2:#0b7a53;
-  --imss-wine:#691c32;
-  --imss-red:#9f2241;
-  --imss-gold:#bc955c;
-}
-
 .imss-card {
   border:1px solid var(--imss-border);
   border-radius:10px;
@@ -849,8 +837,8 @@ export default {
 }
 
 .imss-card-danger {
-  border-color:#fecaca;
-  box-shadow:0 10px 28px rgba(185,28,28,.08);
+  border-color:var(--imss-wine-border);
+  box-shadow:0 10px 28px rgba(159, 34, 65,.08);
 }
 
 .imss-alert {
@@ -916,9 +904,9 @@ export default {
 }
 
 .imss-code {
-  background:#f3f4f6;
-  color:#374151;
-  border:1px solid #e5e7eb;
+  background:var(--imss-neutral-soft);
+  color:var(--imss-ink);
+  border:1px solid var(--imss-border);
   border-radius:6px;
   padding:4px 10px;
   font-size:.78rem;
@@ -944,8 +932,8 @@ export default {
 }
 
 .imss-section-header-danger {
-  background:#fef2f2;
-  border-bottom:1px solid #fecaca;
+  background:var(--imss-wine-soft);
+  border-bottom:1px solid var(--imss-wine-border);
 }
 
 .imss-section-title {
@@ -956,7 +944,7 @@ export default {
 
 .imss-rechazo-texto {
   white-space:pre-wrap;
-  color:#7f1d1d;
+  color:var(--imss-wine);
   font-weight:600;
   line-height:1.55;
 }
@@ -983,27 +971,27 @@ export default {
 }
 
 .imss-badge-neutral {
-  background:#f3f4f6;
-  color:#374151;
-  border-color:#e5e7eb;
+  background:var(--imss-neutral-soft);
+  color:var(--imss-ink);
+  border-color:var(--imss-border);
 }
 
 .imss-badge-warning {
-  background:#fff7ed;
-  color:#9a3412;
-  border-color:#fed7aa;
+  background:var(--imss-gold-soft);
+  color:var(--imss-gold-ink);
+  border-color:var(--imss-gold-border);
 }
 
 .imss-badge-success {
-  background:#ecfdf5;
-  color:#065f46;
-  border-color:#a7f3d0;
+  background:var(--imss-soft);
+  color:var(--imss-green-dark);
+  border-color:var(--imss-green-border);
 }
 
 .imss-badge-danger {
-  background:#fef2f2;
-  color:#991b1b;
-  border-color:#fecaca;
+  background:var(--imss-wine-soft);
+  color:var(--imss-wine);
+  border-color:var(--imss-wine-border);
 }
 
 .imss-btn-fixed {
@@ -1028,7 +1016,7 @@ export default {
 }
 
 .btn-outline-imss {
-  border-color:rgba(0,99,65,.55)!important;
+  border-color:rgba(35, 91, 78,.55)!important;
   color:var(--imss-green)!important;
   border-radius:8px;
   font-weight:800;
@@ -1041,8 +1029,8 @@ export default {
 }
 
 .btn-imss-danger {
-  background:#b91c1c!important;
-  border-color:#b91c1c!important;
+  background:var(--imss-red)!important;
+  border-color:var(--imss-red)!important;
   color:#fff!important;
   border-radius:8px;
   font-weight:800;

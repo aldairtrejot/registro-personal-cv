@@ -1480,7 +1480,7 @@ export default {
         title: titulo,
         text: texto,
         confirmButtonText: 'Aceptar',
-        confirmButtonColor: '#006657',
+        confirmButtonColor: 'var(--imss-wine)',
         background: '#FFFFFF',
       })
     },
@@ -1497,7 +1497,7 @@ export default {
           </div>
         `,
         confirmButtonText: 'Capturar otro registro',
-        confirmButtonColor: '#006657',
+        confirmButtonColor: 'var(--imss-wine)',
         background: '#FFFFFF',
       })
 
@@ -2167,15 +2167,8 @@ export default {
 
 <style scoped>
 .cv-wrapper {
-  --imss-red: #9F2241;
-  --imss-wine: #691C32;
-  --imss-green: #006657;
-  --imss-teal: #235B4E;
-  --imss-green-dark: #10312B;
-  --imss-gold: #BC955C;
-  --imss-beige: #DDC9A3;
-  --cv-text: #1f2937;
-  --cv-muted: #5f6b72;
+  --cv-text: var(--imss-ink);
+  --cv-muted: var(--imss-muted);
   --cv-border: rgba(16, 49, 43, 0.12);
   --cv-border-soft: rgba(16, 49, 43, 0.08);
   --cv-shadow: 0 18px 42px rgba(16, 49, 43, 0.12);
@@ -2195,7 +2188,7 @@ export default {
   border-radius: 12px;
   padding: 24px;
   background:
-    linear-gradient(135deg, rgba(16, 49, 43, 0.96) 0%, rgba(35, 91, 78, 0.95) 42%, rgba(0, 102, 87, 0.94) 100%),
+    linear-gradient(135deg, rgba(16, 49, 43, 0.96) 0%, rgba(35, 91, 78, 0.95) 42%, rgba(35, 91, 78, 0.94) 100%),
     linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0));
   box-shadow: var(--cv-shadow);
 }
@@ -2324,7 +2317,7 @@ export default {
 }
 
 .cv-summary-card--green {
-  box-shadow: inset 0 0 0 1px rgba(0, 102, 87, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(35, 91, 78, 0.16);
 }
 
 .cv-summary-card--gold {
@@ -2446,8 +2439,8 @@ export default {
 .cv-step-item.is-active .cv-step-dot {
   border-color: var(--imss-green);
   color: var(--imss-green);
-  background: rgba(0, 102, 87, 0.08);
-  box-shadow: 0 0 0 4px rgba(0, 102, 87, 0.08);
+  background: rgba(35, 91, 78, 0.08);
+  box-shadow: 0 0 0 4px rgba(35, 91, 78, 0.08);
 }
 
 .cv-step-item.is-done .cv-step-dot {
@@ -2465,8 +2458,8 @@ export default {
 
 .cv-alert.alert-success {
   color: var(--imss-green-dark);
-  background: rgba(0, 102, 87, 0.08);
-  border-color: rgba(0, 102, 87, 0.16);
+  background: rgba(35, 91, 78, 0.08);
+  border-color: rgba(35, 91, 78, 0.16);
 }
 
 .cv-alert.alert-danger {
@@ -2603,7 +2596,7 @@ export default {
   width: 100%;
   height: 36px;
   padding: 6px 10px;
-  border: 1px solid rgba(0, 102, 87, 0.34);
+  border: 1px solid rgba(35, 91, 78, 0.34);
   border-radius: 4px;
   outline: none;
   font-size: .9rem;
@@ -2613,7 +2606,7 @@ export default {
 
 .cv-search-select__search:focus {
   border-color: var(--imss-green);
-  box-shadow: 0 0 0 3px rgba(0, 102, 87, 0.12);
+  box-shadow: 0 0 0 3px rgba(35, 91, 78, 0.12);
 }
 
 .cv-search-select__options {
@@ -2666,8 +2659,8 @@ export default {
 
 .cv-panel :deep(.form-control:focus),
 .cv-panel :deep(.form-select:focus) {
-  border-color: rgba(0, 102, 87, 0.45);
-  box-shadow: 0 0 0 .2rem rgba(0, 102, 87, 0.12);
+  border-color: rgba(35, 91, 78, 0.45);
+  box-shadow: 0 0 0 .2rem rgba(35, 91, 78, 0.12);
 }
 
 .cv-block {
@@ -2735,54 +2728,6 @@ export default {
   border-radius: 8px;
   font-weight: 700;
   letter-spacing: .01em;
-}
-
-.cv-panel :deep(.btn-primary) {
-  background: var(--imss-green);
-  border-color: var(--imss-green);
-}
-
-.cv-panel :deep(.btn-primary:hover),
-.cv-panel :deep(.btn-primary:focus) {
-  background: var(--imss-green-dark);
-  border-color: var(--imss-green-dark);
-}
-
-.cv-panel :deep(.btn-outline-primary) {
-  color: var(--imss-green);
-  border-color: rgba(0, 102, 87, 0.38);
-  background: rgba(0, 102, 87, 0.04);
-}
-
-.cv-panel :deep(.btn-outline-primary:hover),
-.cv-panel :deep(.btn-outline-primary:focus) {
-  color: #ffffff;
-  background: var(--imss-green);
-  border-color: var(--imss-green);
-}
-
-.cv-panel :deep(.btn-success) {
-  background: var(--imss-wine);
-  border-color: var(--imss-wine);
-}
-
-.cv-panel :deep(.btn-success:hover),
-.cv-panel :deep(.btn-success:focus) {
-  background: var(--imss-red);
-  border-color: var(--imss-red);
-}
-
-.cv-panel :deep(.btn-outline-secondary) {
-  color: var(--imss-green-dark);
-  border-color: rgba(16, 49, 43, 0.18);
-  background: #ffffff;
-}
-
-.cv-panel :deep(.btn-outline-secondary:hover),
-.cv-panel :deep(.btn-outline-secondary:focus) {
-  color: #ffffff;
-  background: var(--imss-green-dark);
-  border-color: var(--imss-green-dark);
 }
 
 @media (max-width: 992px) {

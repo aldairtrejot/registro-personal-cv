@@ -1,5 +1,5 @@
 <header class="navbar-expand-md">
-    <div class="collapse navbar-collapse" id="navbar-menu" style="background:red">
+    <div class="collapse navbar-collapse navbar-institucional" id="navbar-menu">
         <div class="navbar">
             <div class="container-xl">
                 <div class="row flex-column flex-md-row flex-fill align-items-center">

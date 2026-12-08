@@ -183,7 +183,7 @@
               <div class="col-12 col-md-8">
                 <label class="imss-label">Búsqueda</label>
                 <div class="imss-input-wrap">
-                  <span class="imss-icon" aria-hidden="true">🔎</span>
+                  <i class="ti ti-search imss-icon" aria-hidden="true"></i>
                   <input
                     v-model="filtros.busqueda"
                     type="text"
@@ -2075,19 +2075,6 @@ export default {
 </script>
 
 <style scoped>
-.imss-theme {
-  --imss-green: #006341;
-  --imss-green-2: #0b7a53;
-  --imss-wine: #691c32;
-  --imss-red: #9f2241;
-  --imss-gold: #bc955c;
-  --imss-ink: #10312b;
-  --imss-muted: #6b7280;
-  --imss-bg: #f6f8f7;
-  --imss-border: #e5e7eb;
-  --imss-soft: #eef5f2;
-}
-
 .imss-card {
   border: 1px solid var(--imss-border);
   border-radius: 12px;
@@ -2236,13 +2223,13 @@ export default {
 
 .imss-action-btn-secondary {
   background: #ffffff;
-  border-color: rgba(0, 99, 65, 0.35);
+  border-color: rgba(35, 91, 78, 0.35);
   color: var(--imss-green);
 }
 
 .imss-action-btn-soft {
   background: #f4faf7;
-  border-color: rgba(0, 99, 65, 0.22);
+  border-color: rgba(35, 91, 78, 0.22);
   color: var(--imss-ink);
 }
 
@@ -2260,7 +2247,7 @@ export default {
 
 .imss-action-btn-secondary .imss-action-icon,
 .imss-action-btn-soft .imss-action-icon {
-  background: rgba(0, 99, 65, 0.09);
+  background: rgba(35, 91, 78, 0.09);
   color: var(--imss-green);
 }
 
@@ -2318,7 +2305,7 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border: 1px solid rgba(0, 99, 65, 0.38);
+  border: 1px solid rgba(35, 91, 78, 0.38);
   border-radius: 9px;
   background: #ffffff;
   color: var(--imss-green);
@@ -2331,7 +2318,7 @@ export default {
 .imss-curp-button:not(:disabled):hover {
   background: var(--imss-green);
   color: #ffffff;
-  box-shadow: 0 8px 16px rgba(0, 99, 65, 0.16);
+  box-shadow: 0 8px 16px rgba(35, 91, 78, 0.16);
 }
 
 .imss-curp-button:disabled {
@@ -2349,7 +2336,7 @@ export default {
 .imss-help {
   margin-top: 6px;
   font-size: 0.78rem;
-  color: #b91c1c;
+  color: var(--imss-red);
 }
 
 .imss-filters {
@@ -2414,8 +2401,8 @@ export default {
 
 .imss-input:focus,
 .imss-select:focus {
-  border-color: rgba(0, 99, 65, 0.55);
-  box-shadow: 0 0 0 3px rgba(0, 99, 65, 0.12);
+  border-color: rgba(35, 91, 78, 0.55);
+  box-shadow: 0 0 0 3px rgba(35, 91, 78, 0.12);
 }
 
 .imss-table-wrap {
@@ -2452,23 +2439,23 @@ export default {
 }
 
 .imss-import-summary-item.is-ok {
-  border-color: rgba(0, 99, 65, 0.25);
+  border-color: rgba(35, 91, 78, 0.25);
   background: #f1f8f5;
 }
 
 .imss-import-summary-item.is-dup {
-  border-color: rgba(180, 83, 9, 0.25);
-  background: #fff7ed;
+  border-color: rgba(188, 149, 92, 0.25);
+  background: var(--imss-gold-soft);
 }
 
 .imss-import-summary-item.is-bad {
   border-color: rgba(159, 34, 65, 0.25);
-  background: #fff1f2;
+  background: var(--imss-wine-soft);
 }
 
 .imss-import-summary-item.is-inserted {
-  border-color: rgba(14, 116, 144, 0.25);
-  background: #ecfeff;
+  border-color: rgba(35, 91, 78, 0.25);
+  background: var(--imss-soft);
 }
 
 .imss-import-filter {
@@ -2486,7 +2473,7 @@ export default {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #f8fafc;
+  background: var(--imss-bg);
   color: var(--imss-ink);
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -2508,27 +2495,27 @@ export default {
 }
 
 .imss-import-badge.is-ok {
-  border-color: rgba(0, 99, 65, 0.28);
-  color: #006341;
+  border-color: rgba(35, 91, 78, 0.28);
+  color: var(--imss-green);
   background: #eef8f3;
 }
 
 .imss-import-badge.is-dup {
-  border-color: rgba(180, 83, 9, 0.28);
-  color: #92400e;
-  background: #fff7ed;
+  border-color: rgba(188, 149, 92, 0.28);
+  color: var(--imss-gold-ink);
+  background: var(--imss-gold-soft);
 }
 
 .imss-import-badge.is-bad {
   border-color: rgba(159, 34, 65, 0.28);
-  color: #9f2241;
-  background: #fff1f2;
+  color: var(--imss-red);
+  background: var(--imss-wine-soft);
 }
 
 .imss-import-badge.is-inserted {
-  border-color: rgba(14, 116, 144, 0.28);
-  color: #0e7490;
-  background: #ecfeff;
+  border-color: rgba(35, 91, 78, 0.28);
+  color: var(--imss-green);
+  background: var(--imss-soft);
 }
 
 .imss-table thead th {
@@ -2560,9 +2547,9 @@ export default {
 }
 
 .imss-code {
-  background: #f3f4f6;
-  color: #374151;
-  border: 1px solid #e5e7eb;
+  background: var(--imss-neutral-soft);
+  color: var(--imss-ink);
+  border: 1px solid var(--imss-border);
   border-radius: 6px;
   padding: 3px 8px;
   font-size: 0.78rem;
@@ -2584,13 +2571,13 @@ export default {
 }
 
 .imss-row-btn-detail {
-  border: 1px solid rgba(0, 99, 65, 0.45);
+  border: 1px solid rgba(35, 91, 78, 0.45);
   color: var(--imss-green);
   background: #ffffff;
 }
 
 .imss-row-btn-pdf {
-  border: 1px solid rgba(0, 99, 65, 0.30);
+  border: 1px solid rgba(35, 91, 78, 0.30);
   color: var(--imss-green);
   background: #f4faf7;
 }
@@ -2600,7 +2587,7 @@ export default {
   border-color: var(--imss-green);
   background: var(--imss-green);
   color: #ffffff;
-  box-shadow: 0 8px 16px rgba(0, 99, 65, 0.14);
+  box-shadow: 0 8px 16px rgba(35, 91, 78, 0.14);
 }
 
 .imss-row-btn.disabled {
@@ -2620,27 +2607,27 @@ export default {
 }
 
 .imss-badge-neutral {
-  background: #f3f4f6;
-  color: #374151;
-  border-color: #e5e7eb;
+  background: var(--imss-neutral-soft);
+  color: var(--imss-ink);
+  border-color: var(--imss-border);
 }
 
 .imss-badge-warning {
-  background: #fff7ed;
-  color: #9a3412;
-  border-color: #fed7aa;
+  background: var(--imss-gold-soft);
+  color: var(--imss-gold-ink);
+  border-color: var(--imss-gold-border);
 }
 
 .imss-badge-success {
-  background: #ecfdf5;
-  color: #065f46;
-  border-color: #a7f3d0;
+  background: var(--imss-soft);
+  color: var(--imss-green-dark);
+  border-color: var(--imss-green-border);
 }
 
 .imss-badge-danger {
-  background: #fef2f2;
-  color: #991b1b;
-  border-color: #fecaca;
+  background: var(--imss-wine-soft);
+  color: var(--imss-wine);
+  border-color: var(--imss-wine-border);
 }
 
 .imss-footer {
@@ -2704,7 +2691,7 @@ export default {
   background: var(--imss-green) !important;
   border: 1px solid var(--imss-green) !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 16px rgba(0, 99, 65, 0.14);
+  box-shadow: 0 8px 16px rgba(35, 91, 78, 0.14);
 }
 
 .imss-btn-fixed {
@@ -2735,11 +2722,11 @@ export default {
 }
 
 .btn-imss:focus {
-  box-shadow: 0 0 0 3px rgba(0, 99, 65, 0.14) !important;
+  box-shadow: 0 0 0 3px rgba(35, 91, 78, 0.14) !important;
 }
 
 .btn-outline-imss {
-  border-color: rgba(0, 99, 65, 0.55) !important;
+  border-color: rgba(35, 91, 78, 0.55) !important;
   color: var(--imss-green) !important;
   border-radius: 8px;
   font-weight: 700;
@@ -2756,7 +2743,7 @@ export default {
 }
 
 .btn-outline-imss:focus {
-  box-shadow: 0 0 0 3px rgba(0, 99, 65, 0.14) !important;
+  box-shadow: 0 0 0 3px rgba(35, 91, 78, 0.14) !important;
 }
 
 .imss-loading-backdrop {
@@ -2785,7 +2772,7 @@ export default {
   width: 52px;
   height: 52px;
   margin: 0 auto 14px;
-  border: 4px solid #e5e7eb;
+  border: 4px solid var(--imss-border);
   border-top-color: var(--imss-green);
   border-radius: 999px;
   animation: imss-spin 0.8s linear infinite;
@@ -2805,9 +2792,9 @@ export default {
 }
 
 .imss-loading-subtext {
-  color: #9a3412;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
+  color: var(--imss-gold-ink);
+  background: var(--imss-gold-soft);
+  border: 1px solid var(--imss-gold-border);
   border-radius: 10px;
   margin-top: 12px;
   padding: 8px 10px;
@@ -2817,7 +2804,7 @@ export default {
 
 .imss-progress {
   border-radius: 999px;
-  background: #e5e7eb;
+  background: var(--imss-border);
   overflow: hidden;
 }
 

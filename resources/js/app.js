@@ -16,6 +16,7 @@ import vue_logout from './app/auth/logout.vue'
 import RegistroWizard from './app/registro/RegistroWizard.vue'
 import RevisorEmpleadoList from './app/revisor/RevisorEmpleadoList.vue'
 import RevisorEmpleadoShow from './app/revisor/RevisorEmpleadoShow.vue'
+import '../css/institucional.css'
 
 // Lista de componentes a montar (selector -> componente)
 const components = [
