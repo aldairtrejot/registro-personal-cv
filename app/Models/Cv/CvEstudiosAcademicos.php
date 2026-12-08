@@ -21,6 +21,9 @@ class CvEstudiosAcademicos extends Model
         'carrera_generica',
         'carrera_especifica',
         'area_estudios',
+        'id_carrera_especifica',
+        'id_carrera_generica',
+        'id_area_estudios',
         'creado_en',
         'actualizado_en',
     ];

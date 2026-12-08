@@ -1,7 +1,7 @@
 <template>
   <div class="cv-wrapper">
     <article class="cv-card">
-      <header class="cv-hero cv-hero--compact">
+      <header v-if="!modoRevisor" class="cv-hero cv-hero--compact">
         <div class="cv-hero__compact-main">
           <div class="cv-hero__logo-wrap">
             <img
@@ -33,7 +33,25 @@
         </div>
       </header>
 
-      <section class="cv-progress-card" aria-label="Progreso del registro curricular">
+      <section v-if="modoRevisor" class="cv-progress-card" aria-label="Edición del expediente">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h2 class="cv-progress-title">Editar información del empleado</h2>
+            <p class="text-muted mb-0">Corrige las secciones necesarias y guarda los cambios.</p>
+          </div>
+          <button type="button" class="btn btn-success" :disabled="loading || !editorListo" @click="guardarCorreccionesRevisor(null, true)">
+            {{ loading ? 'Guardando…' : 'Guardar correcciones' }}
+          </button>
+        </div>
+        <nav class="d-flex flex-wrap gap-2" aria-label="Secciones del expediente">
+          <button v-for="n in [2, 3, 4, 5]" :key="n" type="button" class="btn btn-sm"
+            :class="pasoActual === n ? 'btn-primary' : 'btn-outline-primary'" :disabled="loading || !editorListo"
+            :aria-current="pasoActual === n ? 'step' : undefined" @click="irPaso(n)">
+            {{ { 2: 'Datos personales', 3: 'Experiencia laboral', 4: 'Estudios académicos', 5: 'Cursos' }[n] }}
+          </button>
+        </nav>
+      </section>
+      <section v-else class="cv-progress-card" aria-label="Progreso del registro curricular">
         <div class="cv-progress-card__head">
           <div>
             <span class="cv-progress-kicker">Progreso general</span>
@@ -63,6 +81,7 @@
       </div>
 
       <section class="cv-content">
+        <fieldset class="border-0 p-0 m-0 w-100" style="min-width: 0" :disabled="modoRevisor && (loading || !editorListo)">
         <!-- PASO 1 -->
         <div v-if="pasoActual === 1" class="cv-panel">
           <div class="cv-panel-head">
@@ -118,15 +137,19 @@
         <div v-else-if="pasoActual === 2" class="cv-panel">
           <div class="cv-panel-head">
             <div>
-              <span class="cv-panel-tag">Paso 2</span>
+              <span class="cv-panel-tag">{{ modoRevisor ? 'Sección 1' : 'Paso 2' }}</span>
               <h2 class="cv-section-title">Datos personales</h2>
             </div>
             <p class="cv-section-subtitle">
-              Verifica o completa tus datos tal y como deben aparecer en tu CV.
+              {{ modoRevisor ? 'Corrige los datos personales del empleado.' : 'Verifica o completa tus datos tal y como deben aparecer en tu CV.' }}
             </p>
           </div>
 
           <div class="row g-3">
+            <div v-if="modoRevisor" class="col-12 col-md-6">
+              <label class="form-label">CURP</label>
+              <input v-model.trim="form.curp" @input="form.curp = toUpperText(form.curp)" type="text" class="form-control" maxlength="18">
+            </div>
             <div class="col-12 col-md-6">
               <label class="form-label">Correo electrónico</label>
               <input v-model.trim="form.correo" type="email" class="form-control" maxlength="254">
@@ -350,9 +373,41 @@
             </div>
 
             <div class="col-12 col-md-4">
-              <label class="form-label">Fecha de inicio en el puesto</label>
-              <input v-model="form.fecha_inicio" type="date" class="form-control">
-              <div class="form-text">Formato: AAAA-MM-DD</div>
+              <label for="fecha-inicio-puesto-mes" class="form-label">Fecha de inicio en el puesto</label>
+              <div class="row g-2">
+                <div class="col-7">
+                  <input
+                    id="fecha-inicio-puesto-mes"
+                    v-model="mesInicioPuesto"
+                    type="month"
+                    class="form-control"
+                    :class="{ 'is-invalid': mensajeFechaInicioPuesto }"
+                    :max="fechaMaximaInicioPuesto.slice(0, 7)"
+                    aria-label="Mes y año de inicio en el puesto"
+                    aria-describedby="fecha-inicio-puesto-ayuda fecha-inicio-puesto-error"
+                    :aria-invalid="Boolean(mensajeFechaInicioPuesto)"
+                  >
+                </div>
+                <div class="col-5">
+                  <select
+                    v-model="diaInicioPuesto"
+                    class="form-select"
+                    :class="{ 'is-invalid': mensajeFechaInicioPuesto }"
+                    :disabled="!mesInicioPuesto"
+                    aria-label="Día de inicio en el puesto"
+                    aria-describedby="fecha-inicio-puesto-ayuda fecha-inicio-puesto-error"
+                    :aria-invalid="Boolean(mensajeFechaInicioPuesto)"
+                  >
+                    <option v-if="!['01', '16'].includes(diaInicioPuesto)" :value="diaInicioPuesto" disabled>
+                      Día guardado: {{ Number(diaInicioPuesto) }}
+                    </option>
+                    <option value="01">Día 1</option>
+                    <option value="16" :disabled="mesInicioPuesto === fechaMaximaInicioPuesto.slice(0, 7) && fechaMaximaInicioPuesto.slice(8, 10) < '16'">Día 16</option>
+                  </select>
+                </div>
+              </div>
+              <div id="fecha-inicio-puesto-ayuda" class="form-text">Selecciona el mes y el día 1 o 16.</div>
+              <div v-if="mensajeFechaInicioPuesto" id="fecha-inicio-puesto-error" class="text-danger small mt-1" role="alert">{{ mensajeFechaInicioPuesto }}</div>
             </div>
 
             <div class="col-12 col-md-4">
@@ -483,7 +538,7 @@
           </div>
 
           <div class="cv-actions cv-actions-between">
-            <button type="button" class="btn btn-outline-secondary" :disabled="loading" @click="irPaso(1)">
+            <button v-if="!modoRevisor" type="button" class="btn btn-outline-secondary" :disabled="loading" @click="irPaso(1)">
               ← Volver
             </button>
 
@@ -498,7 +553,7 @@
         <div v-else-if="pasoActual === 3" class="cv-panel">
           <div class="cv-panel-head">
             <div>
-              <span class="cv-panel-tag">Paso 3</span>
+              <span class="cv-panel-tag">{{ modoRevisor ? 'Sección 2' : 'Paso 3' }}</span>
               <h2 class="cv-section-title">Experiencia laboral</h2>
             </div>
             <p class="cv-section-subtitle">
@@ -510,7 +565,7 @@
             <div class="cv-block-header">
               <h3 class="cv-block-title">Experiencia #{{ index + 1 }}</h3>
               <button
-                v-if="form.experiencias.length > 1"
+                v-if="modoRevisor || form.experiencias.length > 1"
                 type="button"
                 class="btn btn-link text-danger p-0 cv-link-remove"
                 @click="eliminarExperiencia(index)"
@@ -649,9 +704,10 @@
 
         <!-- PASO 4 -->
         <div v-else-if="pasoActual === 4" class="cv-panel">
+          <button v-if="modoRevisor" type="button" class="btn btn-outline-danger btn-sm mb-3" :disabled="loading" @click="form.estudios = estudiosVacios()">Eliminar estudios guardados</button>
           <div class="cv-panel-head">
             <div>
-              <span class="cv-panel-tag">Paso 4</span>
+              <span class="cv-panel-tag">{{ modoRevisor ? 'Sección 3' : 'Paso 4' }}</span>
               <h2 class="cv-section-title">Estudios académicos</h2>
             </div>
             <p class="cv-section-subtitle">
@@ -1011,7 +1067,7 @@
         <div v-else-if="pasoActual === 5" class="cv-panel">
           <div class="cv-panel-head">
             <div>
-              <span class="cv-panel-tag">Paso 5</span>
+              <span class="cv-panel-tag">{{ modoRevisor ? 'Sección 4' : 'Paso 5' }}</span>
               <h2 class="cv-section-title">Cursos y capacitaciones</h2>
             </div>
             <p class="cv-section-subtitle">
@@ -1023,7 +1079,7 @@
             <div class="cv-block-header">
               <h3 class="cv-block-title">Curso #{{ index + 1 }}</h3>
               <button
-                v-if="form.cursos.length > 1"
+                v-if="modoRevisor || form.cursos.length > 1"
                 type="button"
                 class="btn btn-link text-danger p-0 cv-link-remove"
                 @click="eliminarCurso(index)"
@@ -1039,7 +1095,7 @@
                   v-model="curso.fecha_inicio"
                   type="date"
                   class="form-control"
-                  @change="syncCursoPeriodo(curso)"
+                  @change="syncCursoPeriodo(curso, true)"
                 >
               </div>
 
@@ -1049,7 +1105,7 @@
                   v-model="curso.fecha_fin"
                   type="date"
                   class="form-control"
-                  @change="syncCursoPeriodo(curso)"
+                  @change="syncCursoPeriodo(curso, true)"
                 >
               </div>
 
@@ -1102,17 +1158,18 @@
               ← Volver
             </button>
 
-            <button type="button" class="btn btn-outline-primary" :disabled="loading" @click="guardarCursos(false)">
+            <button v-if="!modoRevisor" type="button" class="btn btn-outline-primary" :disabled="loading" @click="guardarCursos(false)">
               <span v-if="!loading">Guardar borrador</span>
               <span v-else>Guardando…</span>
             </button>
 
             <button type="button" class="btn btn-success" :disabled="loading" @click="guardarCursos(true)">
-              <span v-if="!loading">Finalizar y enviar</span>
+              <span v-if="!loading">{{ modoRevisor ? 'Guardar y volver al detalle' : 'Finalizar y enviar' }}</span>
               <span v-else>Enviando…</span>
             </button>
           </div>
         </div>
+        </fieldset>
       </section>
     </article>
   </div>
@@ -1122,17 +1179,27 @@
 import axios from '../../components/axios'
 import { BASE_URL } from '../../components/url'
 import Swal from 'sweetalert2'
+import { formularioDesdeRegistro, restaurarOpcion, seccionesFormulario, idPersistible, fechaActualMexico, errorFechaInicioPuesto, correccionesDesdeFormulario } from './registroState'
 
 export default {
   name: 'RegistroWizard',
+  props: {
+    modoRevisor: { type: Boolean, default: false },
+    registroInicial: { type: Object, default: null },
+    empleadoId: { type: [Number, String], default: null },
+  },
+  emits: ['guardado', 'cerrar', 'ocupado'],
   data() {
     return {
       BASE_URL,
 
-      pasoActual: 1,
+      pasoActual: this.modoRevisor ? 2 : 1,
       totalPasos: 5,
       loading: false,
       mensaje: null,
+      catalogosListos: null,
+      seccionesGuardadas: {},
+      editorListo: false,
       openCombo: null,
       comboSearch: {
         nacionalidad: '',
@@ -1211,6 +1278,37 @@ export default {
   },
 
   computed: {
+    tieneCambiosPendientes() {
+      const actuales = seccionesFormulario(this.form)
+      return Object.keys(actuales).some((seccion) => actuales[seccion] !== this.seccionesGuardadas[seccion])
+    },
+    fechaMaximaInicioPuesto() {
+      return fechaActualMexico()
+    },
+
+    mesInicioPuesto: {
+      get() {
+        return this.form.fecha_inicio.slice(0, 7)
+      },
+      set(mes) {
+        const dia = ['01', '16'].includes(this.diaInicioPuesto) ? this.diaInicioPuesto : '01'
+        this.form.fecha_inicio = mes ? `${mes}-${dia}` : ''
+      },
+    },
+
+    diaInicioPuesto: {
+      get() {
+        return this.form.fecha_inicio.slice(8, 10) || '01'
+      },
+      set(dia) {
+        if (this.mesInicioPuesto) this.form.fecha_inicio = `${this.mesInicioPuesto}-${dia}`
+      },
+    },
+
+    mensajeFechaInicioPuesto() {
+      return errorFechaInicioPuesto(this.form.fecha_inicio, this.fechaMaximaInicioPuesto)
+    },
+
     porcentajeProgreso() {
       if (this.totalPasos <= 1) return 0
       return ((this.pasoActual - 1) / (this.totalPasos - 1)) * 100
@@ -1244,6 +1342,32 @@ export default {
   },
 
   methods: {
+    estudiosVacios() {
+      return formularioDesdeRegistro({}).estudios
+    },
+
+    async guardarCorreccionesRevisor(siguiente = null, cerrar = false) {
+      if (this.loading || !this.editorListo) return
+      this.loading = true
+      try {
+        const enviadas = seccionesFormulario(this.form)
+        const payload = correccionesDesdeFormulario(this.form, this.seccionesGuardadas)
+        if (Object.keys(payload).length) {
+          const { data } = await axios.patch(`/api/revisor/empleados/${this.empleadoId}`, payload)
+          this.seccionesGuardadas = enviadas
+          this.$emit('guardado', data)
+          this.mostrarMensaje('ok', 'Correcciones guardadas correctamente.')
+        }
+        if (cerrar && !this.tieneCambiosPendientes) this.$emit('cerrar')
+        else if (siguiente) this.irPaso(siguiente)
+      } catch (error) {
+        const errores = error?.response?.data?.errors
+        const mensaje = errores ? Object.values(errores).flat().join(' ') : error?.response?.data?.message || error.message || 'No se pudieron guardar las correcciones.'
+        this.mostrarMensaje('error', mensaje)
+      } finally {
+        this.loading = false
+      }
+    },
     toUpperText(value) {
       return String(value ?? '').toUpperCase()
     },
@@ -1274,10 +1398,75 @@ export default {
       return `${d}/${m}/${y}`
     },
 
-    syncCursoPeriodo(curso) {
+    syncCursoPeriodo(curso, cambiaronFechas = false) {
       const ini = curso?.fecha_inicio || ''
       const fin = curso?.fecha_fin || ''
-      curso.periodo = (ini && fin) ? `${this.formatDateDMY(ini)} - ${this.formatDateDMY(fin)}` : ''
+      if (ini && fin) curso.periodo = `${this.formatDateDMY(ini)} - ${this.formatDateDMY(fin)}`
+      else if (cambiaronFechas) curso.periodo = ''
+    },
+
+    seccionSinCambios(seccion) {
+      return this.seccionesGuardadas[seccion] === seccionesFormulario(this.form)[seccion]
+    },
+
+    recordarSeccion(seccion) {
+      this.seccionesGuardadas[seccion] = seccionesFormulario(this.form)[seccion]
+    },
+
+    async restaurarRegistro(data) {
+      await this.catalogosListos
+      this.form = formularioDesdeRegistro(data)
+      this.seccionesGuardadas = {}
+      this.closeSearchCombo()
+      const empleado = data.empleado
+      const form = this.form
+
+      if (form.id_puesto) {
+        form.id_puesto = restaurarOpcion(this.catalogos.puestos, form.id_puesto, empleado.puesto_label || form.puesto_actual)
+      }
+      const especifico = this.catalogos.puestosEspecificos.find((item) => this.normalizeText(item.nombre) === this.normalizeText(form.puesto_actual))
+      if (form.id_puesto_especifico || especifico) {
+        form.id_puesto_especifico = restaurarOpcion(this.catalogos.puestosEspecificos, form.id_puesto_especifico, form.puesto_actual)
+      }
+      const unidad = this.catalogos.unidades.find((item) => String(item.id) === String(form.id_unidad)) ||
+        this.catalogos.unidades.find((item) => this.normalizeText(form.area_adscripcion) === this.normalizeText(item.nombre) ||
+          this.normalizeText(form.area_adscripcion).startsWith(`${this.normalizeText(item.nombre)} - `))
+      if (unidad) form.id_unidad = unidad.id
+      if (form.id_unidad) {
+        const nombreUnidad = unidad?.nombre || form.area_adscripcion.split(' - ')[0]
+        form.id_unidad = restaurarOpcion(this.catalogos.unidades, form.id_unidad, nombreUnidad)
+        await this.cargarCoordinacionesUnidad(true)
+        const prefijo = `${nombreUnidad} - `
+        const textoCoordinacion = this.normalizeText(form.area_adscripcion).startsWith(this.normalizeText(prefijo))
+          ? form.area_adscripcion.slice(prefijo.length) : ''
+        form.id_coordinacion = restaurarOpcion(this.catalogos.coordinaciones, form.id_coordinacion, textoCoordinacion)
+      } else {
+        this.catalogos.coordinaciones = []
+      }
+
+      const est = form.estudios
+      est.id_pais = restaurarOpcion(this.catalogos.paises, est.id_pais, est.pais)
+      est.id_nivel_estudios = restaurarOpcion(this.catalogos.nivelesEstudio, est.id_nivel_estudios, est.nivel)
+      est.id_carrera_especifica = restaurarOpcion(this.catalogos.carrerasEspecificas, est.id_carrera_especifica, est.carrera_especifica)
+      this.catalogos.carrerasGenericas = []
+      this.catalogos.areasEstudioFiltradas = []
+      if (idPersistible(est.id_carrera_especifica)) {
+        const { data: opciones } = await axios.get(`/api/cv/catalogos/carreras-genericas/${est.id_carrera_especifica}`)
+        this.catalogos.carrerasGenericas = this.sortOptionsById(opciones || [])
+      }
+      est.id_carrera_generica = restaurarOpcion(this.catalogos.carrerasGenericas, est.id_carrera_generica, est.carrera_generica)
+      if (idPersistible(est.id_carrera_especifica) && idPersistible(est.id_carrera_generica)) {
+        const { data: opciones } = await axios.get(`/api/cv/catalogos/areas-estudio-por-carrera/${est.id_carrera_especifica}/${est.id_carrera_generica}`)
+        this.catalogos.areasEstudioFiltradas = this.sortOptionsById(opciones || [])
+      }
+      est.id_area_estudios = restaurarOpcion(this.catalogos.areasEstudioFiltradas, est.id_area_estudios, est.area_estudios)
+
+      this.seccionesGuardadas = seccionesFormulario(form)
+      if (!this.modoRevisor) {
+        if (!empleado.estatus_cv) delete this.seccionesGuardadas.datosPersonales
+        if (!data.experiencias?.length) delete this.seccionesGuardadas.experiencias
+        if (!data.estudios) delete this.seccionesGuardadas.estudios
+      }
     },
 
     mostrarMensaje(tipo, texto) {
@@ -1435,6 +1624,7 @@ export default {
 
     selectPuesto(item) {
       this.form.id_puesto = item ? item.id : null
+      this.form.id_puesto_especifico = null
       this.syncPuestoGenerico()
       this.closeSearchCombo()
     },
@@ -1561,13 +1751,13 @@ export default {
       this.syncPuestoGenerico()
     },
 
-    async cargarCoordinacionesUnidad() {
-      this.form.id_coordinacion = null
+    async cargarCoordinacionesUnidad(conservar = false) {
+      if (!conservar) this.form.id_coordinacion = null
       this.catalogos.coordinaciones = []
       const id = this.form.id_unidad
 
       if (!id) {
-        this.syncAreaAdscripcionTexto()
+        if (!conservar) this.syncAreaAdscripcionTexto()
         return
       }
 
@@ -1578,7 +1768,7 @@ export default {
         console.error('Error cargando coordinaciones', e)
       }
 
-      this.syncAreaAdscripcionTexto()
+      if (!conservar) this.syncAreaAdscripcionTexto()
     },
 
     syncAreaAdscripcionTexto() {
@@ -1668,22 +1858,11 @@ export default {
         })
 
         if (data.empleado) {
-          this.form.nombres = this.toUpperText(data.empleado.nombre || '')
-          this.form.primer_apellido = this.toUpperText(data.empleado.primer_apellido || '')
-          this.form.segundo_apellido = this.toUpperText(data.empleado.segundo_apellido || '')
-          this.form.puesto_actual = data.empleado.puesto_actual || ''
-          this.form.fecha_inicio = data.empleado.fecha_inicio_puesto || ''
-          this.form.area_adscripcion = data.empleado.area_adscripcion || ''
-          this.form.id_puesto = data.empleado.id_puesto || null
-          this.form.id_unidad = data.empleado.id_unidad_adscripcion || null
-
-          if (this.form.id_unidad) {
-            await this.cargarCoordinacionesUnidad()
-          }
+          await this.restaurarRegistro(data)
         }
 
         this.mostrarMensaje('ok', data.message || 'CURP validada correctamente.')
-        await this.mostrarSwalExito('Acceso validado', 'La CURP y el correo se validaron correctamente.')
+        await this.mostrarSwalExito('Datos recuperados', 'Puedes continuar con la información guardada y modificar únicamente lo necesario.')
         this.irPaso(2)
       } catch (error) {
         const msg = error?.response?.data?.message || 'No se pudo continuar. Verifica la CURP.'
@@ -1694,8 +1873,17 @@ export default {
     },
 
     async guardarDatosPersonales() {
+      if (this.modoRevisor) return this.guardarCorreccionesRevisor(3)
       this.loading = true
       try {
+        if (this.seccionSinCambios('datosPersonales')) {
+          this.irPaso(3)
+          return
+        }
+        if (this.mensajeFechaInicioPuesto) {
+          this.mostrarMensaje('error', this.mensajeFechaInicioPuesto)
+          return
+        }
         this.form.curp = this.toUpperText((this.form.curp || '').trim())
         this.form.correo = (this.form.correo || '').trim()
 
@@ -1726,13 +1914,14 @@ export default {
           puesto_actual: this.form.puesto_actual,
           fecha_inicio: this.form.fecha_inicio,
           area_adscripcion: this.form.area_adscripcion,
-          id_puesto: this.form.id_puesto,
-          id_puesto_especifico: this.form.id_puesto_especifico,
-          id_unidad_adscripcion: this.form.id_unidad,
-          id_coordinacion: this.form.id_coordinacion,
+          id_puesto: idPersistible(this.form.id_puesto),
+          id_puesto_especifico: idPersistible(this.form.id_puesto_especifico),
+          id_unidad_adscripcion: idPersistible(this.form.id_unidad),
+          id_coordinacion: idPersistible(this.form.id_coordinacion),
         }
 
         await axios.post('/api/cv/datos-personales', payload)
+        this.recordarSeccion('datosPersonales')
         this.mostrarMensaje('ok', 'Datos personales guardados.')
         await this.mostrarSwalExito('Datos personales guardados', 'La información personal se registró correctamente.')
         this.irPaso(3)
@@ -1745,8 +1934,13 @@ export default {
     },
 
     async guardarExperiencias() {
+      if (this.modoRevisor) return this.guardarCorreccionesRevisor(4)
       this.loading = true
       try {
+        if (this.seccionSinCambios('experiencias')) {
+          this.irPaso(4)
+          return
+        }
         this.form.experiencias = this.form.experiencias.map((e) => ({
           ...e,
           sector: this.canonicalSector(e.sector),
@@ -1759,6 +1953,7 @@ export default {
           curp: this.form.curp,
           experiencias: this.form.experiencias,
         })
+        this.recordarSeccion('experiencias')
 
         this.mostrarMensaje('ok', 'Experiencia laboral guardada.')
         await this.mostrarSwalExito('Experiencia guardada', 'La experiencia laboral se registró correctamente.')
@@ -1772,8 +1967,13 @@ export default {
     },
 
     async guardarEstudios() {
+      if (this.modoRevisor) return this.guardarCorreccionesRevisor(5)
       this.loading = true
       try {
+        if (this.seccionSinCambios('estudios')) {
+          this.irPaso(5)
+          return
+        }
         const e = this.form.estudios
 
         const estaVacio =
@@ -1796,7 +1996,11 @@ export default {
         await axios.post('/api/cv/estudios', {
           curp: this.form.curp,
           ...this.form.estudios,
+          id_carrera_especifica: idPersistible(this.form.estudios.id_carrera_especifica),
+          id_carrera_generica: idPersistible(this.form.estudios.id_carrera_generica),
+          id_area_estudios: idPersistible(this.form.estudios.id_area_estudios),
         })
+        this.recordarSeccion('estudios')
 
         this.mostrarMensaje('ok', 'Estudios académicos guardados.')
         await this.mostrarSwalExito('Estudios guardados', 'La información académica se registró correctamente.')
@@ -1810,8 +2014,18 @@ export default {
     },
 
     async guardarCursos(enviar) {
+      if (this.modoRevisor) return this.guardarCorreccionesRevisor(null, Boolean(enviar))
       this.loading = true
       try {
+        if (this.seccionSinCambios('cursos')) {
+          if (enviar) {
+            await axios.post('/api/cv/cursos', { curp: this.form.curp, enviar: 1 })
+            await this.mostrarSwalFinal()
+          } else {
+            this.mostrarMensaje('ok', 'La información ya está guardada.')
+          }
+          return
+        }
         const cursosValidos = []
 
         for (const c of this.form.cursos) {
@@ -1822,6 +2036,7 @@ export default {
           const tieneAlgo = !!(
             c.fecha_inicio ||
             c.fecha_fin ||
+            (c.periodo || '').trim() ||
             (c.nombre || '').trim() ||
             (c.institucion || '').trim()
           )
@@ -1839,8 +2054,7 @@ export default {
           }
 
           const completo =
-            !!c.fecha_inicio &&
-            !!c.fecha_fin &&
+            !!(c.periodo || '').trim() &&
             !!(c.nombre || '').trim() &&
             !!(c.institucion || '').trim()
 
@@ -1863,6 +2077,7 @@ export default {
           cursos: cursosValidos,
           enviar: enviar ? 1 : 0,
         })
+        this.recordarSeccion('cursos')
 
         if (enviar) {
           this.mostrarMensaje('ok', 'Has concluido con el registro de todos los datos.')
@@ -1893,7 +2108,7 @@ export default {
     },
 
     eliminarExperiencia(index) {
-      if (this.form.experiencias.length <= 1) return
+      if (!this.modoRevisor && this.form.experiencias.length <= 1) return
       this.form.experiencias.splice(index, 1)
     },
 
@@ -1910,15 +2125,32 @@ export default {
     },
 
     eliminarCurso(index) {
-      if (this.form.cursos.length <= 1) return
+      if (!this.modoRevisor && this.form.cursos.length <= 1) return
       this.form.cursos.splice(index, 1)
     },
   },
 
-  mounted() {
-    this.cargarCatalogos()
+  watch: {
+    loading(ocupado) {
+      if (this.modoRevisor) this.$emit('ocupado', ocupado)
+    },
+  },
+
+  async mounted() {
+    this.catalogosListos = this.cargarCatalogos()
     document.addEventListener('click', this.handleComboDocumentClick)
     document.addEventListener('keydown', this.handleComboEscape)
+    if (this.modoRevisor) {
+      this.loading = true
+      try {
+        await this.restaurarRegistro(this.registroInicial)
+        this.editorListo = true
+      } catch (error) {
+        this.mostrarMensaje('error', 'No se pudo recuperar el expediente para editar. Cierra la edición e intenta nuevamente.')
+      } finally {
+        this.loading = false
+      }
+    }
   },
 
   beforeUnmount() {

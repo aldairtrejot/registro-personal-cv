@@ -24,6 +24,9 @@ class Empleado extends Model
         'correo',
         'id_puesto',
         'id_unidad_adscripcion',
+        'nacionalidad',
+        'id_puesto_especifico',
+        'id_coordinacion',
         'puesto_actual',
         'fecha_inicio_puesto',
         'area_adscripcion',
@@ -40,6 +43,8 @@ class Empleado extends Model
         'estatus_cv' => 'integer',
         'id_puesto' => 'integer',
         'id_unidad_adscripcion' => 'integer',
+        'id_puesto_especifico' => 'integer',
+        'id_coordinacion' => 'integer',
     ];
 
     // Para que salga en JSON automáticamente
@@ -60,6 +65,9 @@ class Empleado extends Model
     // Label final del puesto
     public function getPuestoLabelAttribute(): string
     {
+        if ($this->id_puesto_especifico && !empty($this->attributes['puesto_actual'])) {
+            return (string) $this->attributes['puesto_actual'];
+        }
         $fromCatalog = $this->puesto?->nombre;
         if (!empty($fromCatalog)) return (string) $fromCatalog;
 

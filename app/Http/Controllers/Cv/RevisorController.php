@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Cv;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Cv\ActualizarCvRevisorRequest;
 use App\Mail\CvRechazadoMail;
 use App\Models\Cv\Empleado;
 use App\Models\Cv\CvExperienciaLaboral;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class RevisorController extends Controller
 {
@@ -101,6 +103,66 @@ class RevisorController extends Controller
         ]);
     }
 
+    public function update(ActualizarCvRevisorRequest $request, int $id)
+    {
+        $data = $request->validated();
+        DB::transaction(function () use ($id, $data) {
+            $empleado = Empleado::whereKey($id)->lockForUpdate()->firstOrFail();
+            $curpAnterior = $empleado->curp;
+            foreach ($data['datos_personales'] ?? [] as $campo => $valor) {
+                $columna = ['nombres' => 'nombre', 'fecha_inicio' => 'fecha_inicio_puesto'][$campo] ?? $campo;
+                $empleado->{$columna} = is_string($valor)
+                    ? ($campo === 'correo' ? Str::lower(trim($valor)) : Str::upper(trim($valor))) : $valor;
+            }
+            if ($empleado->curp !== $curpAnterior) {
+                CvTokenAcceso::where('curp', $curpAnterior)->update(['curp' => $empleado->curp]);
+            }
+            if (array_key_exists('experiencias', $data)) {
+                CvExperienciaLaboral::where('id_tbl_empleados', $id)->delete();
+                foreach (array_values($data['experiencias']) as $i => $experiencia) {
+                    $payload = ['id_tbl_empleados' => $id, 'orden' => $i + 1];
+                    foreach ($experiencia as $campo => $valor) {
+                        $payload[$campo === 'campo' ? 'campo_experiencia' : $campo] = $this->textoCv($valor);
+                    }
+                    CvExperienciaLaboral::create($payload);
+                }
+            }
+            if (array_key_exists('estudios', $data)) {
+                if ($data['estudios'] === null) {
+                    CvEstudiosAcademicos::where('id_tbl_empleados', $id)->delete();
+                } else {
+                    $estudios = CvEstudiosAcademicos::firstOrNew(['id_tbl_empleados' => $id]);
+                    $estudios->fill(array_map(fn ($valor) => $this->textoCv($valor), $data['estudios']));
+                    $estudios->save();
+                }
+            }
+            if (array_key_exists('cursos', $data)) {
+                CvCursosCapacitaciones::where('id_tbl_empleados', $id)->delete();
+                foreach (array_values($data['cursos']) as $i => $curso) {
+                    CvCursosCapacitaciones::create([
+                        'id_tbl_empleados' => $id, 'orden' => $i + 1,
+                        'periodo' => $this->textoCv($curso['periodo']),
+                        'nombre_curso' => $this->textoCv($curso['nombre']),
+                        'institucion' => $this->textoCv($curso['institucion']),
+                    ]);
+                }
+            }
+            // La corrección no aprueba, rechaza ni reasigna el folio.
+            $empleado->touch();
+        });
+        Log::info('CV corregido por revisor', [
+            'empleado_id' => $id, 'revisor_id' => $request->user()->getAuthIdentifier(),
+            'secciones' => array_keys($data),
+        ]);
+
+        return $this->show($id);
+    }
+
+    private function textoCv($valor)
+    {
+        return is_string($valor) ? Str::upper(trim($valor)) : $valor;
+    }
+
     public function catalogoPuestos()
     {
         $puestos = DB::table('profesionalizacion.cat_puestos')
@@ -134,6 +196,7 @@ class RevisorController extends Controller
         }
 
         $empleado->id_puesto = (int) $puesto->id_puesto;
+        $empleado->id_puesto_especifico = null;
         $empleado->puesto_actual = $puesto->nombre;
         $empleado->save();
 

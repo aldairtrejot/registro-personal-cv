@@ -48,7 +48,7 @@
                         type="button"
                         class="btn btn-sm btn-outline-imss imss-btn-fixed"
                         @click="toggleEditarPuesto"
-                        :disabled="loadingPuesto || loadingCatalogoPuestos"
+                        :disabled="loadingPuesto || loadingCatalogoPuestos || editandoCv"
                         style="padding: 6px 10px;"
                       >
                         <span v-if="!editandoPuesto">Editar</span>
@@ -118,11 +118,16 @@
                   </a>
 
                   <div class="d-grid gap-2 mt-2">
+                    <button type="button" class="btn btn-outline-imss btn-sm imss-btn-fixed"
+                      :disabled="loading || loadingPuesto || guardandoCv" @click="editandoCv ? cancelarEdicionCv() : abrirEdicionCv()">
+                      <i class="ti ti-edit me-1" aria-hidden="true"></i>
+                      {{ editandoCv ? 'Volver al detalle' : 'Editar información del CV' }}
+                    </button>
                     <button
                       type="button"
                       class="btn btn-imss btn-sm imss-btn-fixed"
                       @click="cambiarStatus('aprobado')"
-                      :disabled="loading"
+                      :disabled="loading || editandoCv"
                     >
                       <i v-if="!loading" class="ti ti-circle-check me-1" aria-hidden="true"></i>
                       <span v-if="!loading">Aprobar CV</span>
@@ -133,7 +138,7 @@
                       type="button"
                       class="btn btn-outline-imss btn-sm imss-btn-fixed"
                       @click="abrirModalFolio"
-                      :disabled="loading"
+                      :disabled="loading || editandoCv"
                     >
                       <i class="ti ti-number me-1" aria-hidden="true"></i>
                       Personalizar folio del CV
@@ -143,7 +148,7 @@
                       type="button"
                       class="btn btn-imss-danger btn-sm imss-btn-fixed"
                       @click="abrirModalRechazo"
-                      :disabled="loading"
+                      :disabled="loading || editandoCv"
                     >
                       <i class="ti ti-circle-x me-1" aria-hidden="true"></i>
                       Rechazar CV
@@ -159,7 +164,11 @@
           </div>
         </div>
 
-        <div class="row g-3" v-if="empleado">
+        <RegistroWizard v-if="empleado && editandoCv" ref="editorCv" modo-revisor
+          :empleado-id="empleado.id_tbl_empleados" :registro-inicial="registroCv"
+          @guardado="aplicarCorreccionesCv" @cerrar="cerrarEdicionCv" @ocupado="guardandoCv = $event" />
+
+        <div class="row g-3" v-if="empleado && !editandoCv">
           <div class="col-12 col-lg-4">
             <div
               v-if="statusLocal === 'rechazado'"
@@ -195,6 +204,10 @@
 
                   <dt class="col-5 text-muted">Fecha inicio</dt>
                   <dd class="col-7">{{ empleado.fecha_inicio_puesto || 'N/D' }}</dd>
+                  <dt class="col-5 text-muted">Correo</dt>
+                  <dd class="col-7 text-break">{{ empleado.correo || 'N/D' }}</dd>
+                  <dt class="col-5 text-muted">Nacionalidad</dt>
+                  <dd class="col-7">{{ empleado.nacionalidad || 'N/D' }}</dd>
                 </dl>
               </div>
             </div>
@@ -440,13 +453,17 @@
 <script>
 import axios from '@axios'
 import { BASE_URL } from '@/components/url.js'
+import RegistroWizard from '../registro/RegistroWizard.vue'
 
 export default {
   name: 'RevisorEmpleadoShow',
+  components: { RegistroWizard },
   data() {
     return {
       BASE_URL,
       mensaje: null,
+      editandoCv: false,
+      guardandoCv: false,
 
       empleado: null,
       statusLocal: 'edicion',
@@ -474,6 +491,9 @@ export default {
     }
   },
   computed: {
+    registroCv() {
+      return { empleado: this.empleado, experiencias: this.experiencias, estudios: this.estudios, cursos: this.cursos }
+    },
     nombreCompleto() {
       if (!this.empleado) return ''
       const { nombre, primer_apellido, segundo_apellido } = this.empleado
@@ -486,6 +506,40 @@ export default {
     },
   },
   methods: {
+    async abrirEdicionCv() {
+      if (this.loading || this.loadingPuesto || !this.empleado) return
+      this.loading = true
+      try {
+        if (await this.cargarDetalle(this.empleado.id_tbl_empleados)) {
+          this.editandoPuesto = false
+          this.mensaje = null
+          this.editandoCv = true
+        }
+      } finally {
+        this.loading = false
+      }
+    },
+
+    cancelarEdicionCv() {
+      if (this.guardandoCv) return
+      if (this.$refs.editorCv?.tieneCambiosPendientes && !window.confirm('¿Salir sin guardar las correcciones pendientes?')) return
+      this.cerrarEdicionCv()
+    },
+
+    cerrarEdicionCv() {
+      this.editandoCv = false
+      this.guardandoCv = false
+    },
+
+    aplicarCorreccionesCv(data) {
+      this.empleado = data.empleado
+      this.experiencias = data.experiencias || []
+      this.estudios = data.estudios || null
+      this.cursos = data.cursos || []
+      this.statusLocal = this.mapStatusFromInt(data.empleado.estatus_cv)
+      this.puestoIdEdit = Number(data.empleado.id_puesto || 0)
+      this.mensaje = { tipo: 'ok', texto: 'Correcciones guardadas correctamente.' }
+    },
     normalizeText(value) {
       return String(value ?? '')
         .trim()
@@ -551,8 +605,10 @@ export default {
         this.statusLocal = this.mapStatusFromInt(this.empleado.estatus_cv)
 
         this.puestoIdEdit = Number(this.empleado?.id_puesto || 0)
+        return true
       } catch (e) {
         this.mensaje = { tipo: 'error', texto: 'No se pudo cargar la información del empleado.' }
+        return false
       }
     },
 

@@ -84,6 +84,7 @@ Route::middleware(['auth', 'role:1,3'])->group(function () {
         Route::post('/empleados/carga-masiva/confirmar', [EmpleadoCargaMasivaController::class, 'confirmar']);
         Route::get('/empleados/carga-masiva/reporte/{token}', [EmpleadoCargaMasivaController::class, 'reporte']);
         Route::get('/empleados/{id}',          [RevisorController::class, 'show']);
+        Route::patch('/empleados/{id}',        [RevisorController::class, 'update'])->whereNumber('id');
         Route::post('/empleados/{id}/estatus', [RevisorController::class, 'updateStatus']);
 
         // ✅ NUEVAS (para combo de puesto actual)

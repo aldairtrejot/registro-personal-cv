@@ -10,15 +10,15 @@ use App\Models\Cv\Empleado;
 use App\Models\Cv\CvExperienciaLaboral;
 use App\Models\Cv\CvEstudiosAcademicos;
 use App\Models\Cv\CvCursosCapacitaciones;
+use App\Rules\FechaInicioQuincena;
 
 use Illuminate\Http\Request;
-// use Illuminate\Support\Facades\DB; // 🔕 TOKEN (comentado)
+use Illuminate\Support\Facades\DB;
 // use Illuminate\Support\Carbon;      // 🔕 TOKEN (comentado)
 // use Illuminate\Support\Facades\Log; // 🔕 TOKEN (comentado)
 
 use Illuminate\Http\Exceptions\HttpResponseException;
 // use Illuminate\Support\Facades\Cache; // (no usado)
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class WizardController extends Controller
@@ -53,6 +53,20 @@ class WizardController extends Controller
                 'message' => 'La CURP no tiene un formato válido.',
             ], 422));
         }
+    }
+
+    private function registroGuardado(Empleado $empleado): array
+    {
+        $id = $empleado->getKey();
+
+        return [
+            'empleado' => $empleado,
+            'experiencias' => CvExperienciaLaboral::where('id_tbl_empleados', $id)
+                ->orderBy('orden')->orderBy('id_tbl_cv_experiencia_laboral')->get(),
+            'estudios' => CvEstudiosAcademicos::where('id_tbl_empleados', $id)->first(),
+            'cursos' => CvCursosCapacitaciones::where('id_tbl_empleados', $id)
+                ->orderBy('orden')->orderBy('id_tbl_cv_cursos_capacitaciones')->get(),
+        ];
     }
 
     /**
@@ -119,7 +133,7 @@ class WizardController extends Controller
         return response()->json([
             'ok' => true,
             'message' => 'CURP validada correctamente. Correo guardado.',
-            'empleado' => $empleado,
+            ...$this->registroGuardado($empleado),
         ]);
     }
 
@@ -158,7 +172,7 @@ class WizardController extends Controller
 
         return response()->json([
             'ok' => true,
-            'empleado' => $empleado,
+            ...$this->registroGuardado($empleado),
         ]);
     }
 
@@ -175,15 +189,25 @@ class WizardController extends Controller
             'segundo_apellido' => 'nullable|string|max:150',
 
             'puesto_actual' => 'nullable|string|max:150',
-            'fecha_inicio' => 'nullable|date|before_or_equal:today',
+            'fecha_inicio' => [
+                'bail',
+                'nullable',
+                'date_format:Y-m-d',
+                'before_or_equal:today',
+                new FechaInicioQuincena(),
+            ],
             'area_adscripcion' => 'nullable|string|max:250',
 
             'id_puesto' => 'nullable|integer',
             'id_unidad_adscripcion' => 'nullable|integer',
+            'id_puesto_especifico' => 'nullable|integer',
+            'id_coordinacion' => 'nullable|integer',
 
             // ✅ Nacionalidad SOLO NACIONAL / EXTRANJERO
             'nacionalidad' => 'required|in:NACIONAL,EXTRANJERO',
         ], [
+            'fecha_inicio.date_format' => 'La fecha de inicio en el puesto debe tener el formato AAAA-MM-DD.',
+            'fecha_inicio.before_or_equal' => 'La fecha de inicio en el puesto no puede ser posterior a hoy.',
             'nacionalidad.required' => 'Selecciona tu nacionalidad.',
             'nacionalidad.in' => 'Nacionalidad inválida.',
         ]);
@@ -202,19 +226,18 @@ class WizardController extends Controller
         // ✅ A MAYÚSCULAS (solo texto de CV)
         $empleado->nombre = $this->upper($data['nombres']);
         $empleado->primer_apellido = $this->upper($data['primer_apellido']);
-        $empleado->segundo_apellido = $this->upper($data['segundo_apellido'] ?? null);
-
-        $empleado->puesto_actual = $this->upper($data['puesto_actual'] ?? null);
-        $empleado->fecha_inicio_puesto = $data['fecha_inicio'] ?? null;
-        $empleado->area_adscripcion = $this->upper($data['area_adscripcion'] ?? null);
-
-        $empleado->id_puesto = $data['id_puesto'] ?? null;
-        $empleado->id_unidad_adscripcion = $data['id_unidad_adscripcion'] ?? null;
-
-        // ✅ Guardar nacionalidad SOLO si existe la columna (para no romper)
-        $table = $empleado->getTable();
-        if (Schema::hasColumn($table, 'nacionalidad')) {
-            $empleado->nacionalidad = $data['nacionalidad'];
+        foreach (['segundo_apellido', 'puesto_actual', 'area_adscripcion'] as $campo) {
+            if (array_key_exists($campo, $data)) {
+                $empleado->{$campo} = $this->upper($data[$campo]);
+            }
+        }
+        if (array_key_exists('fecha_inicio', $data)) {
+            $empleado->fecha_inicio_puesto = $data['fecha_inicio'];
+        }
+        foreach (['id_puesto', 'id_unidad_adscripcion', 'id_puesto_especifico', 'id_coordinacion', 'nacionalidad'] as $campo) {
+            if (array_key_exists($campo, $data)) {
+                $empleado->{$campo} = $data[$campo];
+            }
         }
 
         $empleado->estatus_cv = 1;
@@ -228,6 +251,7 @@ class WizardController extends Controller
         $data = $request->validate([
             'curp' => 'required|string|max:18',
             'experiencias' => 'required|array|min:1|max:3',
+            'experiencias.*' => 'array',
             'experiencias.*.fecha_inicio' => 'nullable|date',
             'experiencias.*.fecha_termino' => 'nullable|date',
             'experiencias.*.sector' => 'nullable|in:PÚBLICO,PRIVADO',
@@ -241,20 +265,35 @@ class WizardController extends Controller
 
         $empleado = Empleado::whereRaw('UPPER(curp) = ?', [$curp])->firstOrFail();
 
-        CvExperienciaLaboral::where('id_tbl_empleados', $empleado->id_tbl_empleados)->delete();
-
-        foreach ($data['experiencias'] as $i => $exp) {
-            CvExperienciaLaboral::create([
-                'id_tbl_empleados' => $empleado->id_tbl_empleados,
-                'fecha_inicio' => $exp['fecha_inicio'] ?? null,
-                'fecha_termino' => $exp['fecha_termino'] ?? null,
-                'sector' => $exp['sector'] ?? null,
-                'puesto' => $this->upper($exp['puesto'] ?? null),
-                'institucion' => $this->upper($exp['institucion'] ?? null),
-                'campo_experiencia' => $this->upper($exp['campo'] ?? null),
-                'orden' => $i + 1,
-            ]);
+        $experiencias = $data['experiencias'] ?? [];
+        if (empty($experiencias) || collect($experiencias)->contains(function ($experiencia) {
+            return ! collect($experiencia)->only(['fecha_inicio', 'fecha_termino', 'sector', 'puesto', 'institucion', 'campo'])
+                ->contains(fn ($valor) => $valor !== null && trim((string) $valor) !== '');
+        })) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Completa la información de cada experiencia antes de guardar.',
+            ], 422));
         }
+
+        DB::transaction(function () use ($empleado, $experiencias) {
+            $empleado = Empleado::whereKey($empleado->getKey())->lockForUpdate()->firstOrFail();
+            CvExperienciaLaboral::where('id_tbl_empleados', $empleado->getKey())->delete();
+
+            foreach (array_values($experiencias) as $i => $exp) {
+                CvExperienciaLaboral::create([
+                    'id_tbl_empleados' => $empleado->id_tbl_empleados,
+                    'fecha_inicio' => $exp['fecha_inicio'] ?? null,
+                    'fecha_termino' => $exp['fecha_termino'] ?? null,
+                    'sector' => $exp['sector'] ?? null,
+                    'puesto' => $this->upper($exp['puesto'] ?? null),
+                    'institucion' => $this->upper($exp['institucion'] ?? null),
+                    'campo_experiencia' => $this->upper($exp['campo'] ?? null),
+                    'orden' => $i + 1,
+                ]);
+            }
+            $empleado->estatus_cv = 1;
+            $empleado->save();
+        });
 
         return response()->json(['ok' => true]);
     }
@@ -275,6 +314,9 @@ class WizardController extends Controller
             'carrera_generica' => 'required|string|max:150',
             'carrera_especifica' => 'required|string|max:150',
             'area_estudios' => 'required|string|max:150',
+            'id_carrera_especifica' => 'nullable|integer',
+            'id_carrera_generica' => 'nullable|integer',
+            'id_area_estudios' => 'nullable|integer',
         ], [
             'institucion.required' => 'Debes capturar la institución.',
             'id_pais.required' => 'Debes seleccionar un país.',
@@ -289,91 +331,97 @@ class WizardController extends Controller
 
         $empleado = Empleado::whereRaw('UPPER(curp) = ?', [$curp])->firstOrFail();
 
-        $estudios = CvEstudiosAcademicos::firstOrNew([
-            'id_tbl_empleados' => $empleado->id_tbl_empleados,
-        ]);
-
         $payload = [
             'institucion' => $this->upper($data['institucion']),
             'id_pais' => $data['id_pais'],
             'pais' => $this->upper($data['pais']),
             'id_nivel_estudios' => $data['id_nivel_estudios'],
             'nivel' => $this->upper($data['nivel']),
-            'numero_cedula' => $this->upper($data['numero_cedula'] ?? null),
             'carrera_generica' => $this->upper($data['carrera_generica']),
             'carrera_especifica' => $this->upper($data['carrera_especifica']),
             'area_estudios' => $this->upper($data['area_estudios']),
         ];
 
-        $estudios->fill($payload);
-        $estudios->id_tbl_empleados = $empleado->id_tbl_empleados;
-        $estudios->save();
+        if (array_key_exists('numero_cedula', $data)) {
+            $payload['numero_cedula'] = $this->upper($data['numero_cedula']);
+        }
+        foreach (['id_carrera_especifica', 'id_carrera_generica', 'id_area_estudios'] as $campo) {
+            if (array_key_exists($campo, $data)) {
+                $payload[$campo] = $data[$campo];
+            }
+        }
+
+        DB::transaction(function () use ($empleado, $payload) {
+            $empleado = Empleado::whereKey($empleado->getKey())->lockForUpdate()->firstOrFail();
+            $estudios = CvEstudiosAcademicos::firstOrNew(['id_tbl_empleados' => $empleado->getKey()]);
+            $estudios->fill($payload);
+            $estudios->save();
+            $empleado->estatus_cv = 1;
+            $empleado->save();
+        });
 
         return response()->json(['ok' => true]);
     }
 
     public function saveCursos(Request $request)
-{
-    $data = $request->validate([
-        'curp' => 'required|string|max:18',
-
-        // ✅ Cursos ahora es OPCIONAL
-        'cursos' => 'nullable|array|max:5',
-        'cursos.*.periodo' => 'nullable|string|max:100',
-        'cursos.*.nombre' => 'nullable|string|max:200',
-        'cursos.*.institucion' => 'nullable|string|max:200',
-
-        'enviar' => 'nullable|boolean',
-    ]);
-
-    $curp = $this->normalizeCurp($data['curp']);
-    $this->assertCurpFormato($curp);
-
-    $empleado = Empleado::whereRaw('UPPER(curp) = ?', [$curp])->firstOrFail();
-
-    // ✅ Filtra cursos vacíos para no guardar registros en blanco
-    $cursos = collect($data['cursos'] ?? [])
-        ->filter(function ($curso) {
-            return !empty(trim($curso['periodo'] ?? '')) ||
-                   !empty(trim($curso['nombre'] ?? '')) ||
-                   !empty(trim($curso['institucion'] ?? ''));
-        })
-        ->values();
-
-    // ✅ Si el usuario captura un curso, debe estar completo
-    foreach ($cursos as $index => $curso) {
-        if (
-            empty(trim($curso['periodo'] ?? '')) ||
-            empty(trim($curso['nombre'] ?? '')) ||
-            empty(trim($curso['institucion'] ?? ''))
-        ) {
-            throw new HttpResponseException(response()->json([
-                'ok' => false,
-                'message' => 'Si capturas un curso, debes completar período, nombre del curso e institución.',
-            ], 422));
-        }
-    }
-
-    CvCursosCapacitaciones::where('id_tbl_empleados', $empleado->id_tbl_empleados)->delete();
-
-    foreach ($cursos as $i => $curso) {
-        CvCursosCapacitaciones::create([
-            'id_tbl_empleados' => $empleado->id_tbl_empleados,
-            'periodo' => $this->upper($curso['periodo'] ?? null),
-            'nombre_curso' => $this->upper($curso['nombre'] ?? null),
-            'institucion' => $this->upper($curso['institucion'] ?? null),
-            'orden' => $i + 1,
+    {
+        $data = $request->validate([
+            'curp' => 'required|string|max:18',
+            'cursos' => 'sometimes|nullable|array|max:5',
+            'cursos.*' => 'array',
+            'cursos.*.periodo' => 'nullable|string|max:100',
+            'cursos.*.nombre' => 'nullable|string|max:200',
+            'cursos.*.institucion' => 'nullable|string|max:200',
+            'enviar' => 'nullable|boolean',
         ]);
-    }
 
-    // ✅ Aunque no tenga cursos, sí puede finalizar
-    if (!empty($data['enviar'])) {
-        $empleado->estatus_cv = 2;
-        $empleado->save();
-    }
+        $curp = $this->normalizeCurp($data['curp']);
+        $this->assertCurpFormato($curp);
+        $empleado = Empleado::whereRaw('UPPER(curp) = ?', [$curp])->firstOrFail();
 
-    return response()->json(['ok' => true]);
-}
+        // Omitir cursos conserva la sección; enviar [] la vacía expresamente.
+        $actualizarCursos = isset($data['cursos']);
+        $cursos = collect($data['cursos'] ?? [])->filter(function ($curso) {
+            return !empty(trim($curso['periodo'] ?? '')) ||
+                !empty(trim($curso['nombre'] ?? '')) ||
+                !empty(trim($curso['institucion'] ?? ''));
+        })->values();
+
+        foreach ($cursos as $curso) {
+            if (empty(trim($curso['periodo'] ?? '')) ||
+                empty(trim($curso['nombre'] ?? '')) ||
+                empty(trim($curso['institucion'] ?? ''))) {
+                throw new HttpResponseException(response()->json([
+                    'ok' => false,
+                    'message' => 'Si capturas un curso, debes completar período, nombre del curso e institución.',
+                ], 422));
+            }
+        }
+
+        DB::transaction(function () use ($empleado, $data, $cursos, $actualizarCursos) {
+            $empleado = Empleado::whereKey($empleado->getKey())->lockForUpdate()->firstOrFail();
+            if ($actualizarCursos) {
+                CvCursosCapacitaciones::where('id_tbl_empleados', $empleado->getKey())->delete();
+                foreach ($cursos as $i => $curso) {
+                    CvCursosCapacitaciones::create([
+                        'id_tbl_empleados' => $empleado->getKey(),
+                        'periodo' => $this->upper($curso['periodo']),
+                        'nombre_curso' => $this->upper($curso['nombre']),
+                        'institucion' => $this->upper($curso['institucion']),
+                        'orden' => $i + 1,
+                    ]);
+                }
+                $empleado->estatus_cv = 1;
+            }
+
+            if (!empty($data['enviar'])) {
+                $empleado->estatus_cv = 2;
+            }
+            if ($actualizarCursos || !empty($data['enviar'])) $empleado->save();
+        });
+
+        return response()->json(['ok' => true]);
+    }
 
     // 🔕 TOKEN: esto era para bloquear correos por token también
     protected function validarCorreoUnico(string $curp, string $correo): void
